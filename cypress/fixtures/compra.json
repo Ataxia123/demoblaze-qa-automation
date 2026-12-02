@@ -1,0 +1,14 @@
+{
+  "productos": [
+    { "categoria": "Phones", "nombre": "Samsung galaxy s6" },
+    { "categoria": "Laptops", "nombre": "MacBook air" }
+  ],
+  "comprador": {
+    "nombre": "Usuario Prueba QA",
+    "pais": "Ecuador",
+    "ciudad": "Quito",
+    "tarjeta": "4111111111111111",
+    "mes": "12",
+    "anio": "2028"
+  }
+}

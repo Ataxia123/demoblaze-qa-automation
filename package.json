@@ -1,0 +1,18 @@
+{
+  "name": "demoblaze-qa-automation",
+  "version": "1.0.0",
+  "description": "Pruebas automatizadas E2E (flujo de compra) y de APIs (signup/login) sobre https://www.demoblaze.com con Cypress",
+  "private": true,
+  "scripts": {
+    "test": "npm run test:api && npm run test:e2e",
+    "test:e2e": "cypress run --browser chrome --spec \"cypress/e2e/ui/**/*.cy.js\"",
+    "test:api": "cypress run --browser chrome --spec \"cypress/e2e/api/**/*.cy.js\"",
+    "cy:open": "cypress open --e2e"
+  },
+  "keywords": ["cypress", "e2e", "api", "demoblaze", "qa"],
+  "license": "MIT",
+  "devDependencies": {
+    "cypress": "^16.5.0",
+    "cypress-mochawesome-reporter": "^5.0.0"
+  }
+}

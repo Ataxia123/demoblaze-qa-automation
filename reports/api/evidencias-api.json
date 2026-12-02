@@ -1,0 +1,127 @@
+[
+  {
+    "caso": "Signup: crear un nuevo usuario",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/signup",
+      "body": {
+        "username": "qa_nuevo_1796227040138_9281",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": "",
+      "duracionMs": 466
+    }
+  },
+  {
+    "caso": "Signup: crear un usuario ya existente (precondición: alta inicial)",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/signup",
+      "body": {
+        "username": "qa_duplicado_1796227040639_6951",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": "",
+      "duracionMs": 176
+    }
+  },
+  {
+    "caso": "Signup: crear un usuario ya existente",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/signup",
+      "body": {
+        "username": "qa_duplicado_1796227040639_6951",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "errorMessage": "This user already exist."
+      },
+      "duracionMs": 162
+    }
+  },
+  {
+    "caso": "Login (precondición: alta del usuario)",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/signup",
+      "body": {
+        "username": "qa_login_1796227040106_1162",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": "",
+      "duracionMs": 260
+    }
+  },
+  {
+    "caso": "Login: usuario y password correctos",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/login",
+      "body": {
+        "username": "qa_login_1796227040106_1162",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": "Auth_token: cWFfbG9naW5fMTc5NjIyNzA0MDEwNl8xMTYyMTc5NjgyNw==",
+      "duracionMs": 180
+    }
+  },
+  {
+    "caso": "Login: usuario correcto y password incorrecto",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/login",
+      "body": {
+        "username": "qa_login_1796227040106_1162",
+        "password": "cGFzc3dvcmQtZXF1aXZvY2Fkbw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "errorMessage": "Wrong password."
+      },
+      "duracionMs": 147
+    }
+  },
+  {
+    "caso": "Login: usuario inexistente",
+    "entrada": {
+      "metodo": "POST",
+      "url": "https://api.demoblaze.com/login",
+      "body": {
+        "username": "qa_inexistente_1796227041634_9330",
+        "password": "Q2xhdmUuU2VndXJhLjEyMw=="
+      }
+    },
+    "salida": {
+      "status": 200,
+      "contentType": "application/json",
+      "body": {
+        "errorMessage": "User does not exist."
+      },
+      "duracionMs": 151
+    }
+  }
+]

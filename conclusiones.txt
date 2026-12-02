@@ -1,0 +1,113 @@
+HALLAZGOS Y CONCLUSIONES
+========================
+
+Ejecución de referencia: 2 de diciembre de 2026, Cypress 16.5.0, Chrome 158.
+Resultado: 10 pruebas, 10 exitosas (5 de APIs y 5 de E2E).
+
+
+A. AUTOMATIZACIÓN E2E - FLUJO DE COMPRA
+---------------------------------------
+
+Resultado del flujo
+  El flujo de compra funciona de principio a fin:
+  - Se agregaron "Samsung galaxy s6" (360) y "MacBook air" (700). La página confirma
+    cada alta con el mensaje "Product added".
+  - El carrito mostró los dos productos con sus precios y un total de 1060.
+  - El formulario aceptó los datos y la compra terminó con el mensaje
+    "Thank you for your purchase!", con monto "1060 USD", la tarjeta y el nombre
+    ingresados y un id de orden.
+  - Después de la compra el carrito quedó vacío.
+
+Hallazgos (defectos observados en la aplicación)
+  1. Fecha de compra incorrecta. La confirmación mostró "Date: 2/11/2026" en una
+     compra hecha el 2/12/2026: el mes sale con uno de menos.
+     Evidencia: reports/e2e/screenshots/.../03-confirmacion-de-compra.png
+
+  2. El formulario casi no valida. Solo exige Nombre y Tarjeta: la compra se completa
+     con País, Ciudad, Mes y Año vacíos, y el campo de tarjeta acepta texto que no es
+     un número (se completó una compra con la tarjeta "abc-no-es-tarjeta").
+
+  3. Carrito ajeno en una sesión nueva. Al abrir directamente /cart.html en un
+     navegador sin sesión previa, la página consulta el carrito con un identificador
+     vacío y muestra productos que esa sesión nunca agregó (90 productos y un total
+     de 49930 en el momento de la prueba). Entrando primero por la página principal
+     el carrito aparece vacío, como corresponde. Por eso las pruebas siempre inician
+     en la página principal.
+
+  4. Las confirmaciones usan alertas nativas del navegador ("Product added",
+     "Please fill out Name and Creditcard."). Bloquean la página y no hay un
+     indicador visible de cuántos productos tiene el carrito.
+
+Notas de automatización
+  - El catálogo, el detalle del producto y el carrito se cargan con llamadas
+    asíncronas. Las pruebas esperan la respuesta de cada llamada en lugar de usar
+    pausas fijas, lo que las hace estables y rápidas (unos 18 segundos).
+  - El formulario de compra se abre con una animación. Si se escribe antes de que
+    termine, se pierden teclas; la prueba espera a que el formulario tome el foco.
+  - Los precios no están escritos en la prueba: se leen de la página de cada
+    producto y se comparan con el carrito, el formulario y la confirmación.
+  - Los hallazgos 2 y 3 se verificaron con pruebas exploratorias automatizadas.
+    No se dejaron como pruebas de la suite porque describen defectos, no el
+    comportamiento esperado.
+
+
+B. PRUEBAS DE APIS - SIGNUP Y LOGIN
+-----------------------------------
+
+Entradas
+  Los dos servicios reciben un POST con cuerpo JSON:
+      { "username": "<usuario>", "password": "<password en Base64>" }
+  La página web codifica el password en Base64 antes de enviarlo; las pruebas hacen
+  lo mismo para reproducir su comportamiento.
+
+Salidas capturadas (detalle completo en reports/api/evidencias-api.json)
+
+  Caso                                   Servicio   HTTP   Cuerpo de la respuesta
+  -------------------------------------  ---------  -----  ------------------------------------------
+  Crear un nuevo usuario                 /signup    200    ""  (cadena vacía)
+  Crear un usuario ya existente          /signup    200    {"errorMessage":"This user already exist."}
+  Usuario y password correctos           /login     200    "Auth_token: <token>"
+  Usuario y password incorrectos         /login     200    {"errorMessage":"Wrong password."}
+  Usuario inexistente (caso adicional)   /login     200    {"errorMessage":"User does not exist."}
+
+Hallazgos
+  1. Los errores responden HTTP 200. Usuario duplicado, password incorrecto y usuario
+     inexistente devuelven el mismo código que una operación exitosa; lo esperable
+     sería 409, 401 y 404. Un cliente solo puede saber que falló leyendo el cuerpo.
+
+  2. El contrato de respuesta no es uniforme: el éxito devuelve una cadena de texto
+     (vacía en signup, "Auth_token: ..." en login) y el error devuelve un objeto JSON.
+     Un alta exitosa no devuelve ningún dato que la confirme.
+
+  3. El login revela si un usuario existe: responde "User does not exist." o
+     "Wrong password." según el caso, lo que permite averiguar usuarios válidos.
+
+  4. El token es predecible. Al decodificarlo de Base64 se obtiene el nombre del
+     usuario seguido de un número, y ese número fue el mismo para dos usuarios
+     distintos. No está firmado ni cifrado.
+
+  5. El password viaja en Base64, que es una codificación reversible y no una
+     protección. La única protección en tránsito es el HTTPS.
+
+  6. Validación de entradas irregular (verificado de forma exploratoria con curl):
+     si falta un campo, responde 200 con "Bad parameter, missing username or
+     password"; si los campos van como cadenas vacías, signup responde
+     HTTP 500 (Internal Server Error).
+
+  7. Error de redacción en el mensaje "This user already exist." (debería ser "exists").
+
+
+C. CONCLUSIONES
+---------------
+  - Los flujos principales funcionan: se puede comprar, registrar un usuario e
+    iniciar sesión, y los casos de error devuelven un mensaje que los identifica.
+  - Los defectos encontrados se concentran en la validación de datos (formulario de
+    compra y entradas de la API) y en el diseño de las respuestas de la API (códigos
+    HTTP, formato y seguridad del token). El de mayor impacto es el carrito ajeno
+    visible en una sesión nueva.
+  - Cypress resolvió los dos ejercicios en un mismo proyecto: las pruebas de interfaz
+    y las de servicios comparten configuración, reportes y forma de ejecución.
+  - Las pruebas son repetibles: no dependen de datos previos, generan sus propios
+    usuarios y parten siempre de una sesión limpia.
+  - Limitación: las pruebas corren contra un sitio público compartido. Su
+    disponibilidad y sus datos (precios, productos) pueden cambiar sin aviso.
